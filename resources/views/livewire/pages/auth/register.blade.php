@@ -36,53 +36,89 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
-    <form wire:submit="register">
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" name="name" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-500 to-purple-700">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <h2 class="text-2xl font-bold text-center text-gray-800">
+            🎮 Rental PS BAMS
+        </h2>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <p class="text-center text-sm text-gray-600 mt-2">
+            belum punya akun? <br>
+            yuk buat sekarang dan jadilah customer kami ❤️
+        </p>
 
-            <x-text-input wire:model="password" id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
+        <form wire:submit="register" class="mt-6">
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            <!-- Name -->
+            <div>
+                <x-input-label for="name" value="Nama Lengkap" />
+                <x-text-input
+                    wire:model="name"
+                    id="name"
+                    type="text"
+                    class="block mt-1 w-full rounded-lg"
+                    required
+                    autofocus
+                />
+                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            <!-- Email -->
+            <div class="mt-4">
+                <x-input-label for="email" value="Email" />
+                <x-text-input
+                    wire:model="email"
+                    id="email"
+                    type="email"
+                    class="block mt-1 w-full rounded-lg"
+                    required
+                />
+                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            </div>
 
-            <x-text-input wire:model="password_confirmation" id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
+            <!-- Password -->
+            <div class="mt-4">
+                <x-input-label for="password" value="Password" />
+                <x-text-input
+                    wire:model="password"
+                    id="password"
+                    type="password"
+                    class="block mt-1 w-full rounded-lg"
+                    required
+                />
+                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            </div>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+            <!-- Confirm Password -->
+            <div class="mt-4">
+                <x-input-label for="password_confirmation" value="Ulangi Password" />
+                <x-text-input
+                    wire:model="password_confirmation"
+                    id="password_confirmation"
+                    type="password"
+                    class="block mt-1 w-full rounded-lg"
+                    required
+                />
+                <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}" wire:navigate>
-                {{ __('Already registered?') }}
-            </a>
+            <!-- Button -->
+            <button
+                type="submit"
+                class="w-full mt-6 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 rounded-lg transition"
+            >
+                ✨ Daftar Sekarang
+            </button>
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
+            <!-- Login Link -->
+            <p class="text-center text-sm text-gray-600 mt-4">
+                Sudah punya akun?
+                <a href="{{ route('login') }}" class="text-purple-600 font-semibold hover:underline" wire:navigate>
+                    Login di sini
+                </a>
+            </p>
+
+        </form>
+    </div>
 </div>
