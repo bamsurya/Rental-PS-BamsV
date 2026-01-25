@@ -14,14 +14,15 @@ new #[Layout('layouts.guest')] class extends Component
      */
     public function login(): void
     {
-        $this->validate();
+    $this->validate();
 
-        $this->form->authenticate();
+    $this->form->authenticate();
 
-        Session::regenerate();
+    session()->regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+    $this->redirect(route('dashboard'), navigate: false);
     }
+
 }; ?>
 
 <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-700">
