@@ -33,30 +33,58 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 px-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="text-3xl mb-2">🔐</div>
+            <h2 class="text-2xl font-bold text-gray-800">
+                Konfirmasi Password
+            </h2>
+            <p class="text-sm text-gray-500 mt-2">
+                Ini area aman 🔒 <br>
+                masukin password dulu ya sebelum lanjut 😄
+            </p>
+        </div>
+
+        <!-- Form -->
+        <form wire:submit="confirmPassword" class="space-y-4">
+
+            <div>
+                <x-input-label for="password" value="Password" />
+                <x-text-input
+                    wire:model="password"
+                    id="password"
+                    type="password"
+                    class="mt-1 block w-full rounded-lg"
+                    required
+                    autocomplete="current-password"
+                />
+                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            </div>
+
+            <button
+                type="submit"
+                class="w-full mt-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+            >
+                ✅ Konfirmasi & Lanjutkan
+            </button>
+        </form>
+
+        <!-- Footer -->
+        <div class="text-center text-sm text-gray-500 mt-6">
+            Bukan kamu?
+            <a href="{{ route('logout') }}"
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+               class="text-red-500 font-medium hover:underline">
+                Logout
+            </a>
+
+            <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden">
+                @csrf
+            </form>
+        </div>
+
     </div>
-
-    <form wire:submit="confirmPassword">
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input wire:model="password"
-                          id="password"
-                          class="block mt-1 w-full"
-                          type="password"
-                          name="password"
-                          required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
 </div>

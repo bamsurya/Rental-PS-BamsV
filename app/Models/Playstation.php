@@ -15,5 +15,6 @@ class Playstation extends Model
         'harga_sewa',
         'stok',
         'gambar',
+        'games',
     ];
 }

@@ -43,14 +43,57 @@
                 </p>
 
                 {{-- BUTTON --}}
-                <button
-                    wire:click="sewa({{ $ps->id }})"
-                    class="mt-auto bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg mt-4"
-                    {{ $ps->stok < 1 ? 'disabled' : '' }}
-                >
-                    Sewa
-                </button>
+<div class="mt-auto mt-4 flex gap-2">
+
+    {{-- Sewa --}}
+    <button
+        wire:click="sewa({{ $ps->id }})"
+        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        {{ $ps->stok < 1 ? 'disabled' : '' }}
+    >
+        Sewa
+    </button>
+
+    {{-- Info --}}
+    <button
+    wire:click="$set('selectedPs', {{ $ps->id }})"
+    class="bg-blue-500 text-white px-3 py-1 rounded"
+    data-bs-toggle="modal"
+    data-bs-target="#infoModal"
+>
+    Info
+</button>
+</div>
             </div>
         @endforeach
     </div>
 </div>
+{{-- MODAL INFO --}}
+@if ($showInfoModal && $selectedPs)
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white w-full max-w-md rounded-xl p-6 relative">
+        <button
+            wire:click="closeInfo"
+            class="absolute top-3 right-3 text-gray-500 hover:text-black"
+        >
+            ✖
+        </button>
+
+        <h2 class="text-xl font-bold mb-2">
+            🎮 {{ $selectedPs->nama_ps }}
+        </h2>
+
+        <p class="text-sm text-gray-600 mb-3">
+            Daftar game yang tersedia:
+        </p>
+
+        <ul class="list-disc list-inside text-gray-700 space-y-1">
+            @forelse(explode(',', $selectedPs->games ?? '') as $game)
+                <li>{{ trim($game) }}</li>
+            @empty
+                <li>Belum ada data game</li>
+            @endforelse
+        </ul>
+    </div>
+</div>
+@endif

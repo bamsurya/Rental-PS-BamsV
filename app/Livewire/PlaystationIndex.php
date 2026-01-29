@@ -8,13 +8,18 @@ use App\Models\Rental;
 
 class PlaystationIndex extends Component
 {
+    // 🔹 TAMBAHAN UNTUK MODAL INFO
+    public bool $showInfoModal = false;
+    public ?Playstation $selectedPs = null;
+
     public function render()
     {
         return view('livewire.playstation-index', [
-        'playstations' => Playstation::latest()->get()
+            'playstations' => Playstation::latest()->get()
         ])->layout('components.layouts.app');
     }
 
+    // 🔹 SEWA PS
     public function sewa($id)
     {
         $ps = Playstation::findOrFail($id);
@@ -40,5 +45,19 @@ class PlaystationIndex extends Component
         $ps->decrement('stok');
 
         session()->flash('success', 'PS berhasil disewa');
+    }
+
+    // 🔹 BUKA MODAL INFO
+    public function showInfo($id)
+    {
+        $this->selectedPs = Playstation::findOrFail($id);
+        $this->showInfoModal = true;
+    }
+
+    // 🔹 TUTUP MODAL INFO
+    public function closeInfo()
+    {
+        $this->showInfoModal = false;
+        $this->selectedPs = null;
     }
 }

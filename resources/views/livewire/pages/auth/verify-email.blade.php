@@ -35,24 +35,51 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 px-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+        <!-- Icon -->
+        <div class="text-4xl mb-3">📩</div>
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-gray-800">
+            Verifikasi Email Dulu Ya!
+        </h2>
+
+        <!-- Description -->
+        <p class="text-sm text-gray-600 mt-3">
+            Makasih sudah daftar di <b>Rental PS BAMS</b> 🎮 <br>
+            Sebelum lanjut, cek email kamu dan klik link verifikasi yang kami kirim ya 😉
+        </p>
+
+        <!-- Status -->
+        @if (session('status') == 'verification-link-sent')
+            <div class="mt-4 text-sm font-medium text-green-600">
+                ✅ Link verifikasi baru sudah dikirim ke email kamu!
+            </div>
+        @endif
+
+        <!-- Actions -->
+        <div class="mt-6 space-y-4">
+            <button
+                wire:click="sendVerification"
+                class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition"
+            >
+                🔄 Kirim Ulang Email Verifikasi
+            </button>
+
+            <button
+                wire:click="logout"
+                class="text-sm text-gray-500 hover:text-red-500 underline transition"
+            >
+                🚪 Logout
+            </button>
         </div>
-    @endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <x-primary-button wire:click="sendVerification">
-            {{ __('Resend Verification Email') }}
-        </x-primary-button>
+        <!-- Footer -->
+        <p class="text-xs text-gray-400 mt-6">
+            Tidak menemukan email? cek folder <b>Spam</b> juga ya 👀
+        </p>
 
-        <button wire:click="logout" type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-            {{ __('Log Out') }}
-        </button>
     </div>
 </div>
