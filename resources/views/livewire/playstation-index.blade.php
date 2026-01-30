@@ -56,26 +56,24 @@
 
     {{-- Info --}}
     <button
-    wire:click="$set('selectedPs', {{ $ps->id }})"
-    class="bg-blue-500 text-white px-3 py-1 rounded"
-    data-bs-toggle="modal"
-    data-bs-target="#infoModal"
->
-    Info
-</button>
+    wire:click="showInfo({{ $ps->id }})"
+    class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
+>    Info
+    </button>
 </div>
             </div>
         @endforeach
     </div>
-</div>
-{{-- MODAL INFO --}}
+    @php
+    $selectedPs = $playstations->firstWhere('id', $selectedPsId);
+@endphp
+
 @if ($showInfoModal && $selectedPs)
 <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
     <div class="bg-white w-full max-w-md rounded-xl p-6 relative">
-        <button
-            wire:click="closeInfo"
-            class="absolute top-3 right-3 text-gray-500 hover:text-black"
-        >
+
+        <button wire:click="closeInfo"
+            class="absolute top-3 right-3 text-gray-500 hover:text-black">
             ✖
         </button>
 
@@ -83,17 +81,25 @@
             🎮 {{ $selectedPs->nama_ps }}
         </h2>
 
-        <p class="text-sm text-gray-600 mb-3">
-            Daftar game yang tersedia:
-        </p>
+        <p class="text-sm">Tipe: {{ $selectedPs->tipe }}</p>
+        <p class="text-sm">Harga: Rp {{ number_format($selectedPs->harga_sewa) }}</p>
+        <p class="text-sm mb-3">Stok: {{ $selectedPs->stok }}</p>
 
-        <ul class="list-disc list-inside text-gray-700 space-y-1">
-            @forelse(explode(',', $selectedPs->games ?? '') as $game)
-                <li>{{ trim($game) }}</li>
-            @empty
-                <li>Belum ada data game</li>
-            @endforelse
-        </ul>
+        <hr class="my-3">
+
+        <h3 class="font-semibold mb-2">🎮 Game Terinstal</h3>
+
+        @if ($selectedPs->games)
+            <ul class="list-disc list-inside text-sm space-y-1">
+                @foreach (explode(',', $selectedPs->games) as $game)
+                    <li>{{ trim($game) }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p class="text-sm text-gray-500">Belum ada game</p>
+        @endif
+
     </div>
 </div>
 @endif
+</div>
