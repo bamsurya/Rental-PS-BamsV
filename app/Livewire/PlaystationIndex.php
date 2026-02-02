@@ -8,9 +8,12 @@ use App\Models\Rental;
 
 class PlaystationIndex extends Component
 {
-    // 🔹 TAMBAHAN UNTUK MODAL INFO
     public $selectedPsId = null;
     public $showInfoModal = false;
+
+    public $showRulesModal = false;
+    public $selectedSewaId = null;
+    public $acceptRules = false;
 
     public function render()
     {
@@ -18,15 +21,29 @@ class PlaystationIndex extends Component
             'playstations' => Playstation::latest()->get()
         ])->layout('components.layouts.app');
     }
-    public function getSelectedPsProperty()
+
+    // 🔹 BUKA RULES
+    public function openRules($id)
     {
-    return $this->selectedPsId
-        ? Playstation::find($this->selectedPsId)
-        : null;
+        $this->selectedSewaId = $id;
+        $this->acceptRules = false;
+        $this->showRulesModal = true;
     }
 
-    // 🔹 SEWA PS
-    public function sewa($id)
+    // 🔹 KONFIRMASI SETELAH RULES
+    public function confirmSewa()
+    {
+        if (!$this->acceptRules) {
+            return;
+        }
+
+        $this->processSewa($this->selectedSewaId);
+
+        $this->reset(['showRulesModal', 'selectedSewaId', 'acceptRules']);
+    }
+
+    // 🔹 LOGIC SEWA ASLI (PRIVATE)
+    protected function processSewa($id)
     {
         $ps = Playstation::findOrFail($id);
 
@@ -35,7 +52,7 @@ class PlaystationIndex extends Component
             return;
         }
 
-        $lama = 1; // default 1 hari
+        $lama = 1;
         $total = $lama * $ps->harga_sewa;
 
         Rental::create([
@@ -53,16 +70,15 @@ class PlaystationIndex extends Component
         session()->flash('success', 'PS berhasil disewa');
     }
 
-    // 🔹 BUKA MODAL INFO
+    // 🔹 INFO MODAL
     public function showInfo($id)
-{
-    $this->selectedPsId = $id;
-    $this->showInfoModal = true;
-}
-    // 🔹 TUTUP MODAL INFO
+    {
+        $this->selectedPsId = $id;
+        $this->showInfoModal = true;
+    }
+
     public function closeInfo()
-{
-    $this->showInfoModal = false;
-    $this->selectedPsId = null;
-}
+    {
+        $this->reset(['showInfoModal', 'selectedPsId']);
+    }
 }

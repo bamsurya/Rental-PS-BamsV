@@ -43,63 +43,113 @@
                 </p>
 
                 {{-- BUTTON --}}
-<div class="mt-auto mt-4 flex gap-2">
+                <div class="mt-auto mt-4 flex gap-2">
 
-    {{-- Sewa --}}
-    <button
-        wire:click="sewa({{ $ps->id }})"
-        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-        {{ $ps->stok < 1 ? 'disabled' : '' }}
-    >
-        Sewa
-    </button>
+                    {{-- Sewa --}}
+                    <button
+                        wire:click="openRules({{ $ps->id }})"
+                        class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        {{ $ps->stok < 1 ? 'disabled' : '' }}
+                    >
+                        Sewa
+                    </button>
 
-    {{-- Info --}}
-    <button
-    wire:click="showInfo({{ $ps->id }})"
-    class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
->    Info
-    </button>
-</div>
+                    {{-- Info --}}
+                    <button
+                        wire:click="showInfo({{ $ps->id }})"
+                        class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
+                    >
+                        Info
+                    </button>
+                </div>
             </div>
         @endforeach
     </div>
+
     @php
-    $selectedPs = $playstations->firstWhere('id', $selectedPsId);
-@endphp
+        $selectedPs = $playstations->firstWhere('id', $selectedPsId);
+    @endphp
 
-@if ($showInfoModal && $selectedPs)
-<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-    <div class="bg-white w-full max-w-md rounded-xl p-6 relative">
+    {{-- INFO MODAL --}}
+    @if ($showInfoModal && $selectedPs)
+        <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white w-full max-w-md rounded-xl p-6 relative">
 
-        <button wire:click="closeInfo"
-            class="absolute top-3 right-3 text-gray-500 hover:text-black">
-            ✖
-        </button>
+                <button wire:click="closeInfo"
+                    class="absolute top-3 right-3 text-gray-500 hover:text-black">
+                    ✖
+                </button>
 
-        <h2 class="text-xl font-bold mb-2">
-            🎮 {{ $selectedPs->nama_ps }}
-        </h2>
+                <h2 class="text-xl font-bold mb-2">
+                    🎮 {{ $selectedPs->nama_ps }}
+                </h2>
 
-        <p class="text-sm">Tipe: {{ $selectedPs->tipe }}</p>
-        <p class="text-sm">Harga: Rp {{ number_format($selectedPs->harga_sewa) }}</p>
-        <p class="text-sm mb-3">Stok: {{ $selectedPs->stok }}</p>
+                <p class="text-sm">Tipe: {{ $selectedPs->tipe }}</p>
+                <p class="text-sm">Harga: Rp {{ number_format($selectedPs->harga_sewa) }}</p>
+                <p class="text-sm mb-3">Stok: {{ $selectedPs->stok }}</p>
 
-        <hr class="my-3">
+                <hr class="my-3">
 
-        <h3 class="font-semibold mb-2">🎮 Game Terinstal</h3>
+                <h3 class="font-semibold mb-2">🎮 Game Terinstal</h3>
 
-        @if ($selectedPs->games)
-            <ul class="list-disc list-inside text-sm space-y-1">
-                @foreach (explode(',', $selectedPs->games) as $game)
-                    <li>{{ trim($game) }}</li>
-                @endforeach
-            </ul>
-        @else
-            <p class="text-sm text-gray-500">Belum ada game</p>
-        @endif
+                @if ($selectedPs->games)
+                    <ul class="list-disc list-inside text-sm space-y-1">
+                        @foreach (explode(',', $selectedPs->games) as $game)
+                            <li>{{ trim($game) }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-sm text-gray-500">Belum ada game</p>
+                @endif
 
-    </div>
-</div>
-@endif
+            </div>
+        </div>
+    @endif
+
+    {{-- RULES MODAL --}}
+    @if($showRulesModal)
+        <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white w-full max-w-md rounded-xl p-6">
+
+                <h2 class="text-xl font-bold mb-3">📜 Rules & Provision</h2>
+
+                <div class="text-sm text-gray-700 space-y-2 max-h-48 overflow-y-auto">
+                    <p>1. PlayStation harus dikembalikan dalam kondisi baik.</p>
+                    <p>2. Kerusakan akibat kelalaian menjadi tanggung jawab penyewa.</p>
+                    <p>3. Keterlambatan dikenakan denda.</p>
+                    <p>4. Dilarang memodifikasi perangkat.</p>
+                </div>
+
+                <div class="mt-4 flex items-center gap-2">
+                    <input 
+                        type="checkbox" 
+                        wire:model.live="acceptRules"
+                        id="acceptRules"
+                        class="w-4 h-4 text-indigo-600 cursor-pointer"
+                    >
+                    <label for="acceptRules" class="text-sm cursor-pointer">
+                        I accept the rules and provision
+                    </label>
+                </div>
+
+                <div class="mt-5 flex justify-end gap-2">
+                    <button
+                        wire:click="$set('showRulesModal', false)"
+                        class="px-4 py-2 bg-gray-300 hover:bg-gray-400 rounded-lg transition"
+                    >
+                        Batal
+                    </button>
+
+                    <button
+                        wire:click="confirmSewa"
+                        @disabled(!$acceptRules)
+                        class="px-4 py-2 rounded-lg text-white transition disabled:bg-indigo-300 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700"
+                    >
+                        Konfirmasi Sewa
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    @endif
 </div>

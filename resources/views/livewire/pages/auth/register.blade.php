@@ -7,33 +7,52 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
+use App\Models\Pelanggan;
+
 
 new #[Layout('layouts.guest')] class extends Component
 {
     public string $name = '';
+    public string $no_hp = '';
+    public string $alamat = '';
+    public string $no_ktp = '';
     public string $email = '';
     public string $password = '';
     public string $password_confirmation = '';
-
+    
     /**
      * Handle an incoming registration request.
      */
     public function register()
-    {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+{
+    $validated = $this->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+        'password' => ['required', 'confirmed'],
+        'no_hp' => ['required'],
+        'alamat' => ['required'],
+        'no_ktp' => ['required', 'unique:pelanggans,no_ktp'],
+    ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+    // 1️⃣ Buat user (SATU KALI)
+    $user = User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => Hash::make($validated['password']),
+    ]);
 
-        $user = User::create($validated);
+    // 2️⃣ Buat pelanggan otomatis
+    Pelanggan::create([
+        'user_id' => $user->id,
+        'nama' => $validated['name'],
+        'no_hp' => $validated['no_hp'],
+        'alamat' => $validated['alamat'],
+        'no_ktp' => $validated['no_ktp'],
+    ]);
 
-        event(new Registered($user));
-
-        Auth::login($user);
-
+    // 3️⃣ Login & redirect
+    event(new Registered($user));
+    Auth::login($user);
         // ✅ HARD REDIRECT (langsung pindah, tanpa refresh)
         return redirect()->route('dashboard');
     }
@@ -91,6 +110,28 @@ new #[Layout('layouts.guest')] class extends Component
                     required
                 />
                 <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            </div>
+
+            <!-- No HP -->
+            <div class="mt-4">
+                <x-input-label value="No HP" />
+                <x-text-input wire:model="no_hp" type="text" class="block mt-1 w-full rounded-lg" />
+                <x-input-error :messages="$errors->get('no_hp')" />
+            </div>
+
+            <!-- Alamat -->
+            <div class="mt-4">
+                <x-input-label value="Alamat" />
+                <textarea wire:model="alamat"
+                    class="block mt-1 w-full rounded-lg border-gray-300"></textarea>
+                <x-input-error :messages="$errors->get('alamat')" />
+            </div>
+
+            <!-- No KTP -->
+            <div class="mt-4">
+                <x-input-label value="No KTP" />
+                <x-text-input wire:model="no_ktp" type="text" class="block mt-1 w-full rounded-lg" />
+                <x-input-error :messages="$errors->get('no_ktp')" />
             </div>
 
             <!-- Confirm Password -->
