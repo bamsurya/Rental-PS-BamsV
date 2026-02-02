@@ -32,12 +32,14 @@ class Checkout extends Component
         }
 
         session()->put('cart', $cart);
-
         $this->cart = $cart;
 
         if (count($this->cart) == 0) {
             session()->flash('success', 'Keranjang kosong');
         }
+
+        // supaya sidebar ikut update
+        $this->dispatch('cartUpdated');
     }
 
     public function checkout()
@@ -51,6 +53,7 @@ class Checkout extends Component
 
         try {
 
+            // 1. buat header rental dulu
             $rental = Rental::create([
                 'nama_penyewa'    => auth()->user()->name,
                 'tanggal_sewa'    => now(),
@@ -62,12 +65,17 @@ class Checkout extends Component
 
             $grandTotal = 0;
 
+            // 2. simpan item + kurangi stok
             foreach ($this->cart as $item) {
 
                 $ps = Playstation::lockForUpdate()->find($item['id']);
 
-                if (!$ps || $ps->stok < $item['qty']) {
-                    throw new \Exception('Stok tidak cukup untuk '.$item['nama']);
+                if (!$ps) {
+                    throw new \Exception('Playstation tidak ditemukan');
+                }
+
+                if ($ps->stok < $item['qty']) {
+                    throw new \Exception('Stok tidak cukup untuk ' . $item['nama']);
                 }
 
                 $subtotal = $item['qty'] * $ps->harga_sewa;
@@ -75,5 +83,37 @@ class Checkout extends Component
                 RentalItem::create([
                     'rental_id'      => $rental->id,
                     'playstation_id' => $ps->id,
-                    'qty'            => $i
-            
+                    'qty'            => $item['qty'],
+                    'harga'          => $ps->harga_sewa,
+                    'subtotal'       => $subtotal
+                ]);
+
+                // kurangi stok
+                $ps->decrement('stok', $item['qty']);
+
+                $grandTotal += $subtotal;
+            }
+
+            // 3. update total di header rental
+            $rental->update([
+                'total_harga' => $grandTotal
+            ]);
+
+            // 4. kosongkan cart
+            session()->forget('cart');
+            $this->cart = [];
+
+            DB::commit();
+
+            session()->flash('success', 'Checkout berhasil');
+
+            return redirect()->to('/rentals');
+
+        } catch (\Throwable $e) {
+
+            DB::rollBack();
+
+            session()->flash('error', $e->getMessage());
+        }
+    }
+}
