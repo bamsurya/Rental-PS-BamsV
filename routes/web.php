@@ -7,6 +7,10 @@ use App\Livewire\PlaystationIndex;
 use App\Livewire\PlaystationCreate;
 use App\Livewire\PelangganIndex;
 use App\Livewire\PlaystationEdit;
+use App\Livewire\Checkout;
+
+Route::get('/checkout', Checkout::class)
+    ->middleware('auth');
 
 Route::view('/', 'welcome');
 
