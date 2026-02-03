@@ -28,4 +28,9 @@ class Rental extends Model
     {
         return $this->belongsTo(Playstation::class);
     }
+    public function items()
+{
+    return $this->hasMany(RentalItem::class);
+}
+
 }

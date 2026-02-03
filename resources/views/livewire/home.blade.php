@@ -61,7 +61,7 @@
             <!-- TEXT -->
             <div>
                 <h2 class="text-4xl font-bold mb-4">
-                    SO LETS GO MMM?
+                    SO LETS GO?
                 </h2>
 
                 <p class="text-lg opacity-90 leading-relaxed mb-6">

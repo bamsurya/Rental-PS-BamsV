@@ -17,4 +17,9 @@ class Playstation extends Model
         'gambar',
         'games',
     ];
+    public function rentalItems()
+{
+    return $this->hasMany(RentalItem::class);
+}
+
 }
