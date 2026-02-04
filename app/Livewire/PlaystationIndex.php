@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use Livewire\Component;
 use App\Models\Playstation;
-use App\Models\Rental;
 
 class PlaystationIndex extends Component
 {
@@ -34,6 +33,13 @@ class PlaystationIndex extends Component
         $cart = session()->get('cart', []);
 
         if (isset($cart[$id])) {
+
+            // ❗ cegah qty melebihi stok
+            if ($cart[$id]['qty'] >= $ps->stok) {
+                session()->flash('error', 'Qty melebihi stok');
+                return;
+            }
+
             $cart[$id]['qty']++;
         } else {
             $cart[$id] = [
@@ -61,32 +67,4 @@ class PlaystationIndex extends Component
         session()->put('cart', $cart);
         $this->cart = $cart;
     }
-
-    public function sewa($id)
-    {
-        $ps = Playstation::findOrFail($id);
-
-        if ($ps->stok < 1) {
-            session()->flash('error', 'Stok habis');
-            return;
-        }
-
-        $lama = 1;
-        $total = $lama * $ps->harga_sewa;
-
-        Rental::create([
-            'playstation_id' => $ps->id,
-            'nama_penyewa'   => auth()->user()->name,
-            'tanggal_sewa'   => now(),
-            'tanggal_kembali'=> now()->addDay(),
-            'lama_sewa'      => $lama,
-            'total_harga'    => $total,
-            'status'         => 'disewa'
-        ]);
-
-        $ps->decrement('stok');
-
-        session()->flash('success', 'PS berhasil disewa');
-    }
 }
- 
