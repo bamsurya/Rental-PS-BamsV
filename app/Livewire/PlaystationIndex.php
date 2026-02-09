@@ -97,9 +97,12 @@ class PlaystationIndex extends Component
         session()->flash('success', 'Item dihapus dari keranjang');
     }
 
-    // 🛒 UPDATE RENTAL DAYS
+    // 🛒 UPDATE RENTAL DAYS - FIXED!
     public function updateRentalDays($id, $days)
     {
+        // ✅ FIX: Convert string to integer
+        $days = (int) $days;
+        
         if ($days >= 1) {
             $this->cart[$id]['lama_sewa'] = $days;
             $this->saveCart();
@@ -134,7 +137,7 @@ class PlaystationIndex extends Component
         $this->showCartSidebar = !$this->showCartSidebar;
     }
 
-    // 🛒 CHECKOUT ALL ITEMS IN CART
+    // 🛒 CHECKOUT ALL ITEMS IN CART - FIXED!
     public function checkout()
     {
         if (empty($this->cart)) {
@@ -151,21 +154,26 @@ class PlaystationIndex extends Component
                 return;
             }
 
+            // ✅ FIX: Convert to integer before use
+            $lamaSewa = (int) $item['lama_sewa'];
+            $hargaSewa = (int) $item['harga_sewa'];
+            $quantity = (int) $item['quantity'];
+
             // Create rental for each quantity
-            for ($i = 0; $i < $item['quantity']; $i++) {
+            for ($i = 0; $i < $quantity; $i++) {
                 Rental::create([
                     'playstation_id' => $ps->id,
                     'nama_penyewa' => auth()->user()->name,
                     'tanggal_sewa' => now(),
-                    'tanggal_kembali' => now()->addDays($item['lama_sewa']),
-                    'lama_sewa' => $item['lama_sewa'],
-                    'total_harga' => $item['harga_sewa'] * $item['lama_sewa'],
+                    'tanggal_kembali' => now()->addDays($lamaSewa), // ✅ Now it's integer
+                    'lama_sewa' => $lamaSewa,
+                    'total_harga' => $hargaSewa * $lamaSewa,
                     'status' => 'disewa'
                 ]);
             }
 
             // Decrease stock
-            $ps->decrement('stok', $item['quantity']);
+            $ps->decrement('stok', $quantity);
         }
 
         // Clear cart
@@ -176,7 +184,7 @@ class PlaystationIndex extends Component
         session()->flash('success', 'Semua item berhasil disewa!');
     }
 
-    // 🔹 BUKA RULES (existing)
+    // 🔹 BUKA RULES
     public function openRules($id)
     {
         $this->selectedSewaId = $id;
@@ -184,7 +192,7 @@ class PlaystationIndex extends Component
         $this->showRulesModal = true;
     }
 
-    // 🔹 KONFIRMASI SETELAH RULES (existing)
+    // 🔹 KONFIRMASI SETELAH RULES
     public function confirmSewa()
     {
         if (!$this->acceptRules) {
@@ -195,7 +203,7 @@ class PlaystationIndex extends Component
         $this->reset(['showRulesModal', 'selectedSewaId', 'acceptRules']);
     }
 
-    // 🔹 LOGIC SEWA ASLI (existing)
+    // 🔹 LOGIC SEWA ASLI
     protected function processSewa($id)
     {
         $ps = Playstation::findOrFail($id);
@@ -222,7 +230,7 @@ class PlaystationIndex extends Component
         session()->flash('success', 'PS berhasil disewa');
     }
 
-    // 🔹 INFO MODAL (existing)
+    // 🔹 INFO MODAL
     public function showInfo($id)
     {
         $this->selectedPsId = $id;

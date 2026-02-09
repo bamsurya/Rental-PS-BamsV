@@ -24,36 +24,37 @@ new #[Layout('layouts.guest')] class extends Component
      * Handle an incoming registration request.
      */
     public function register()
-{
-    $validated = $this->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        'password' => ['required', 'confirmed'],
-        'no_hp' => ['required'],
-        'alamat' => ['required'],
-        'no_ktp' => ['required', 'unique:pelanggans,no_ktp'],
-    ]);
+    {
+        $validated = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed'],
+            'no_hp' => ['required'],
+            'alamat' => ['required'],
+            'no_ktp' => ['required', 'unique:pelanggans,no_ktp'],
+        ]);
 
-    // 1️⃣ Buat user (SATU KALI)
-    $user = User::create([
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-        'password' => Hash::make($validated['password']),
-    ]);
+        // 1️⃣ Buat user - SEMUA OTOMATIS JADI 'user'
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'user', // ✅ Semua yang daftar langsung jadi user
+        ]);
 
-    // 2️⃣ Buat pelanggan otomatis
-    Pelanggan::create([
-        'user_id' => $user->id,
-        'nama' => $validated['name'],
-        'no_hp' => $validated['no_hp'],
-        'alamat' => $validated['alamat'],
-        'no_ktp' => $validated['no_ktp'],
-    ]);
+        // 2️⃣ Buat pelanggan otomatis
+        Pelanggan::create([
+            'user_id' => $user->id,
+            'nama' => $validated['name'],
+            'no_hp' => $validated['no_hp'],
+            'alamat' => $validated['alamat'],
+            'no_ktp' => $validated['no_ktp'],
+        ]);
 
-    // 3️⃣ Login & redirect
-    event(new Registered($user));
-    Auth::login($user);
-        // ✅ HARD REDIRECT (langsung pindah, tanpa refresh)
+        // 3️⃣ Login & redirect
+        event(new Registered($user));
+        Auth::login($user);
+        
         return redirect()->route('dashboard');
     }
 }; ?>

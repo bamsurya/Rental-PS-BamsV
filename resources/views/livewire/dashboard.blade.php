@@ -1,11 +1,11 @@
 <div>
     <h1 class="text-2xl font-bold mb-2">Dashboard</h1>
     <p class="text-gray-600 mb-6">
-        Selamat datang di sistem rental PlayStation 🎮
+        Selamat datang di rental PlayStation 🎮
     </p>
 
     <!-- STAT CARD -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-blue-100 p-6 rounded-xl shadow">
             <p class="text-sm text-gray-600">Total PlayStation</p>
             <h2 class="text-3xl font-bold">{{ $totalPs }}</h2>
@@ -22,33 +22,52 @@
         </div>
     </div>
 
-    <!-- AKTIVITAS RENTAL -->
-    <div>
-        <h2 class="text-xl font-bold mb-4">Aktivitas Rental Terbaru</h2>
+    {{-- Quick Info --}}
+    <div class="mt-8 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl p-6">
+        <h3 class="text-xl font-bold mb-2">💡 Info</h3>
+        <p class="text-sm opacity-90">
+            Lihat aktivitas rental terbaru mu di menu <strong>"History Sewa"</strong> 
+            atau  lihat PlayStation Anda di menu <strong>"PlayStation"</strong>
+        </p>
+    </div>
 
-        @forelse ($rentals as $rental)
-            <div class="bg-slate-800 text-white rounded-xl p-5 mb-4 flex justify-between">
-                <div>
-                    <p class="font-bold">{{ $rental->nama_penyewa }}</p>
-                    <p class="text-sm text-gray-300">
-                        {{ $rental->playstation->nama_ps ?? '-' }}
-                    </p>
-
-                    <span class="text-sm
-                        {{ $rental->status == 'dikembalikan'
-                            ? 'text-green-400'
-                            : 'text-yellow-400' }}">
-                        {{ ucfirst($rental->status) }}
-                    </span>
+    {{-- Quick Stats Grid --}}
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        {{-- Recent Activity Summary --}}
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-bold text-lg mb-3">📊 Statistik Cepat</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Total Rental Aktif:</span>
+                    <span class="font-semibold">{{ $psDisewa }}</span>
                 </div>
-
-                <div class="text-sm text-gray-300 text-right">
-                    <p>Pinjam: {{ $rental->tanggal_sewa->format('d M Y') }}</p>
-                    <p>Kembali: {{ $rental->tanggal_kembali->format('d M Y') }}</p>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">PlayStation Tersedia:</span>
+                    <span class="font-semibold">{{ $stokTersedia }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Total PlayStation:</span>
+                    <span class="font-semibold">{{ $totalPs }}</span>
                 </div>
             </div>
-        @empty
-            <p class="text-gray-500">Belum ada transaksi rental.</p>
-        @endforelse
+        </div>
+
+        {{-- Quick Actions --}}
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-bold text-lg mb-3">⚡ Aksi Cepat</h3>
+            <div class="space-y-2">
+                <a href="/playstations" class="block bg-indigo-500 hover:bg-indigo-600 text-white text-center py-2 rounded-lg transition">
+                    🎮 Lihat PlayStation
+                </a>
+                <a href="/history-sewa" class="block bg-purple-500 hover:bg-purple-600 text-white text-center py-2 rounded-lg transition">
+                    📜 History Sewa
+                </a>
+                <a href="/pelanggans" class="block bg-blue-500 hover:bg-blue-600 text-white text-center py-2 rounded-lg transition">
+                    👥 Data Pelanggan
+                </a>
+            </div>
+        </div>
+
     </div>
 </div>

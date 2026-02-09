@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Pelanggan extends Model
 {
     use HasFactory;
-    
-     protected $fillable = [
+
+    protected $fillable = [
         'user_id',
         'nama',
         'no_hp',
@@ -17,8 +17,15 @@ class Pelanggan extends Model
         'no_ktp',
     ];
 
+    // Relasi ke User
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Relasi ke Rental
+    public function rentals()
+    {
+        return $this->hasMany(Rental::class);
     }
 }
